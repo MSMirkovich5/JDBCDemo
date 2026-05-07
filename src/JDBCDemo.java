@@ -21,6 +21,7 @@ public class JDBCDemo {
         dataSource.setDatabaseName("AdventureWorksOBP");
         dataSource.setUser("sa");
         dataSource.setPassword("SQL");
+        dataSource.setPortNumber(54555);
         dataSource.setEncrypt(false);
         return dataSource;
     }
