@@ -2,6 +2,7 @@ import com.microsoft.sqlserver.jdbc.SQLServerDataSource;
 
 import javax.sql.DataSource;
 import java.sql.*;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 public class JDBCDemo {
@@ -11,41 +12,29 @@ public class JDBCDemo {
         DataSource dataSource = createDataSource();
         try (Connection connection = dataSource.getConnection()) {
             System.out.println("Spojeni na bazu podataka!");
+            ArrayList<String> drzave = new ArrayList<String>();
+            drzave.add("Tajikistan");
+            drzave.add("Turkmenistan");
+            drzave.add("Estonia");
+            drzave.add("Algeria");
+            drzave.add("Mexico");
+            drzave.add("Japan");
+            drzave.add("China");
+            drzave.add("Canada");
+            drzave.add("USA");
+            drzave.add("Senegal");
 
-            boolean run = true;
-            while (run) {
-                System.out.println("\n-----------MENU---------- ");
-                System.out.println("1 - Dodaj novu državu");
-                System.out.println("2 - Izmjena postojeće države");
-                System.out.println("3 - Brisanje postojeće države");
-                System.out.println("4 - Prikaz svih država");
-                System.out.println("5 - Kraj \n");
-
-                System.out.print("Unesite opcijue (1-5): ");
-                int choice = scanner.nextInt();
-                scanner.nextLine();
-
-                switch (choice) {
-                    case 1:
-                        dodavanjeDrzave(connection);
-                        break;
-                    case 2:
-                        izmjenaDrzave(connection);
-                        break;
-                    case 3:
-                        brisanjeDrzave(connection);
-                        break;
-                    case 4:
-                        prikazDrzava(connection);
-                        break;
-                    case 5:
-                        run = false;
-                        System.out.println("Kraj programa!");
-                        break;
-                    default:
-                        System.out.println("Neispravan odabir!");
-                }
+            String insertSql = "INSERT INTO Drzava (Naziv) VALUES (?)";
+            PreparedStatement stmt = connection.prepareStatement(insertSql);
+            for (String drzava : drzave) {
+                stmt.setString(1, drzava);
+                stmt.executeUpdate();
+                System.out.println("Dodana drzava: "+drzava);
             }
+            CallableStatement cs = connection.prepareCall("{CALL ObrisiDrzave(?)}");
+            cs.setInt(1,8);
+            cs.execute();
+            System.out.println("Sve države s ID>=8 su obrisane!");
         } catch (SQLException e){
             System.err.println("Greška prilikom spajanja!");
             e.printStackTrace();
