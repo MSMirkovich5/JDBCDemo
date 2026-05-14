@@ -12,29 +12,15 @@ public class JDBCDemo {
         DataSource dataSource = createDataSource();
         try (Connection connection = dataSource.getConnection()) {
             System.out.println("Spojeni na bazu podataka!");
-            ArrayList<String> drzave = new ArrayList<String>();
-            drzave.add("Tajikistan");
-            drzave.add("Turkmenistan");
-            drzave.add("Estonia");
-            drzave.add("Algeria");
-            drzave.add("Mexico");
-            drzave.add("Japan");
-            drzave.add("China");
-            drzave.add("Canada");
-            drzave.add("USA");
-            drzave.add("Senegal");
-
-            String insertSql = "INSERT INTO Drzava (Naziv) VALUES (?)";
-            PreparedStatement stmt = connection.prepareStatement(insertSql);
-            for (String drzava : drzave) {
-                stmt.setString(1, drzava);
-                stmt.executeUpdate();
-                System.out.println("Dodana drzava: "+drzava);
+            try(Statement stmt1 = connection.createStatement(); Statement stmt2 = connection.createStatement()) {
+                connection.setAutoCommit(false);
+                stmt1.executeUpdate("UPDATE Stavka SET CijenaPoKomadu=CijenaPoKomadu+10 WHERE IDStavka=8");
+                stmt2.executeUpdate("UPDATE Stavka SET CijenaPoKomadu=CijenaPoKomadu-10 WHERE IDStavka=9");
+                connection.commit();
             }
-            CallableStatement cs = connection.prepareCall("{CALL ObrisiDrzave(?)}");
-            cs.setInt(1,8);
-            cs.execute();
-            System.out.println("Sve države s ID>=8 su obrisane!");
+            catch (SQLException e) {
+                connection.rollback();
+            }
         } catch (SQLException e){
             System.err.println("Greška prilikom spajanja!");
             e.printStackTrace();
